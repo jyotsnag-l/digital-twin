@@ -22,8 +22,11 @@ def build_model(spans):
         children[(s.trace_id, s.parent_id)].append(s)
 
     def server_ancestor(s):
+        """The request (server span) this call belongs to, looking only inside the same service.
+        Stopping at the service boundary keeps background work (e.g. a queue worker) from being
+        counted as part of the request that merely queued it."""
         cur = by_key.get((s.trace_id, s.parent_id))
-        while cur is not None:
+        while cur is not None and cur.service == s.service:
             if cur.kind == SERVER:
                 return cur
             cur = by_key.get((cur.trace_id, cur.parent_id))
