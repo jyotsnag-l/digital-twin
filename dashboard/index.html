@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digital Twin</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --text: #1d2430;
+      --muted: #667085;
+      --line: #dfe3ea;
+      --good: #2e9e5b;
+      --warn: #d9961a;
+      --bad: #d64545;
+      --accent: #3b6fd4;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14171c;
+        --card: #1d2229;
+        --text: #e6e9ef;
+        --muted: #98a2b3;
+        --line: #2d343e;
+        --good: #43b877;
+        --warn: #e6b53f;
+        --bad: #e56a6a;
+        --accent: #6b94f0;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    header {
+      padding: 20px 28px 8px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+      padding: 12px 28px 28px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .slider {
+      display: block;
+      margin-bottom: 14px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .slider input {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .radio {
+      display: flex;
+      gap: 14px;
+      margin: 4px 0 6px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    .banner {
+      border-radius: 10px;
+      padding: 12px 14px;
+      border: 1px solid;
+      margin-bottom: 14px;
+    }
+
+    .banner b {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .banner.good {
+      border-color: var(--good);
+    }
+
+    .banner.good b {
+      color: var(--good);
+    }
+
+    .banner.warn {
+      border-color: var(--warn);
+    }
+
+    .banner.warn b {
+      color: var(--warn);
+    }
+
+    .banner.bad {
+      border-color: var(--bad);
+    }
+
+    .banner.bad b {
+      color: var(--bad);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .metric .label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .metric .value {
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .metric .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    svg.graph {
+      width: 100%;
+      height: auto;
+      max-height: 380px;
+    }
+
+    svg .t {
+      fill: var(--text);
+      font-size: 13px;
+    }
+
+    svg .tm {
+      fill: var(--muted);
+      font-size: 11px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 8px 10px;
+      border-top: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 500;
+      border-top: none;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 1px 9px;
+      border-radius: 99px;
+      font-size: 12px;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+
+    .pill.pass {
+      color: var(--good);
+      border-color: var(--good);
+    }
+
+    .pill.fail {
+      color: var(--bad);
+      border-color: var(--bad);
+    }
+
+    .pill.inconclusive {
+      color: var(--warn);
+      border-color: var(--warn);
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .ask-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ask-input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--text);
+      font: inherit;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .chip {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 99px;
+    }
+
+    .tag {
+      font-size: 12px;
+      padding: 2px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .answer {
+      margin: 10px 0 6px;
+    }
+
+    ul.limits {
+      margin: 12px 0 0;
+      padding-left: 20px;
+      color: var(--muted);
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+  <script type="text/babel" id="app">
+    const { useState, useEffect, useRef, useMemo } = React;
+
+    const NODE_W = 170, NODE_H = 86;
+    const fmtMs = (v) => (v == null ? "–" : v >= 2000 ? (v / 1000).toFixed(1) + " s" : Math.round(v) + " ms");
+    const pct = (v) => (v == null ? "–" : Math.round(v * 100) + "%");
+    const sameMap = (x, y) => {
+      const kx = Object.keys(x || {}), ky = Object.keys(y || {});
+      return kx.length === ky.length && kx.every((k) => k in y && Math.abs(x[k] - y[k]) < 1e-9);
+    };
+    const sameParams = (a, b) => !!a && a.rate === b.rate && a.arrivals === b.arrivals && sameMap(a.slow, b.slow) && sameMap(a.slots, b.slots);
+    const colorFor = (u) => (u == null ? "var(--muted)" : u >= 0.85 ? "var(--bad)" : u >= 0.6 ? "var(--warn)" : "var(--good)");
+
+    // Place the entry service on the left and everything it calls to the right.
+    function layout(model) {
+      const names = [...model.nodes.map((n) => n.name), ...model.resources.map((r) => r.name)];
+      const depth = { [model.entry]: 0 };
+      for (let i = 0; i < names.length; i++)
+        for (const e of model.edges)
+          if (depth[e.src] !== undefined)
+            depth[e.dst] = Math.min(Math.max(depth[e.dst] ?? 0, depth[e.src] + 1), names.length - 1);
+      names.forEach((n) => { if (depth[n] === undefined) depth[n] = 0; });
+      const cols = {};
+      names.forEach((n) => { (cols[depth[n]] = cols[depth[n]] || []).push(n); });
+      const maxDepth = Math.max(...Object.keys(cols).map(Number));
+      const maxRows = Math.max(...Object.values(cols).map((c) => c.length));
+      const colGap = 250, rowGap = 112, pad = 34;
+      const width = pad * 2 + maxDepth * colGap + NODE_W;
+      const height = pad * 2 + (maxRows - 1) * rowGap + NODE_H;
+      const pos = {};
+      Object.entries(cols).forEach(([d, list]) => {
+        const off = ((maxRows - 1) * rowGap - (list.length - 1) * rowGap) / 2;
+        list.forEach((n, i) => { pos[n] = { x: pad + Number(d) * colGap, y: pad + off + i * rowGap }; });
+      });
+      return { pos, width, height };
+    }
+
+    // Everything drawn here comes from the CURRENT scenario:
+    //  - pool size and own time follow the controls instantly
+    //  - CPU/pool busy %, queue wait and call times come from the latest simulation (dimmed until it matches the controls)
+    function Graph({ model, controls, scenario, fresh }) {
+      const { pos, width, height } = useMemo(() => layout(model), [model]);
+      const util = scenario ? scenario.util : {};
+      const detail = scenario ? scenario.detail : {};
+      const top = scenario ? scenario.busiest : null;
+      const flag = !scenario ? null : scenario.overloaded ? "bottleneck" : top && top.util >= 0.85 ? "near limit" : null;
+      const all = [
+        ...model.nodes.map((n) => ({ kind: "service", name: n.name, own: n.own_mean_ms * (controls.slow[n.name] ?? 1), factor: controls.slow[n.name] ?? 1 })),
+        ...model.resources.map((r) => ({ kind: "resource", name: r.name, slots: controls.slots[r.name] ?? r.slots, factor: controls.slow[r.name] ?? 1 })),
+      ];
+      const dim = fresh ? 1 : 0.35;
+      return (
+        <svg className="graph" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Service dependency graph">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--muted)" />
+            </marker>
+          </defs>
+          {model.edges.map((e, i) => {
+            const a = pos[e.src], b = pos[e.dst];
+            if (!a || !b) return null;
+            const x1 = a.x + NODE_W, y1 = a.y + NODE_H / 2, x2 = b.x, y2 = b.y + NODE_H / 2;
+            const cpr = e.calls_per_request == null ? "" : `${e.calls_per_request.toFixed(1)} calls · `;
+            const ms = detail[e.dst] ? detail[e.dst].total_ms : e.mean_ms;
+            return (
+              <g key={i}>
+                <path d={`M${x1},${y1} C${x1 + 40},${y1} ${x2 - 40},${y2} ${x2},${y2}`} fill="none" stroke="var(--muted)" strokeWidth="1.5" markerEnd="url(#arrow)" />
+                <text className="tm" x={(x1 + x2) / 2} y={(y1 + y2) / 2 - 8} textAnchor="middle" opacity={scenario ? dim : 1}>{cpr}{fmtMs(ms)}</text>
+              </g>
+            );
+          })}
+          {all.map((n) => {
+            const p = pos[n.name];
+            const isRes = n.kind === "resource";
+            const u = util[n.name];
+            const q = detail[n.name] ? detail[n.name].queue_ms : null;
+            const factor = n.factor !== 1 ? ` · ×${n.factor.toFixed(1)}` : "";
+            const line2 = isRes
+              ? (n.slots ? `pool of ${n.slots} ${n.slots === 1 ? "slot" : "slots"}${factor}` : `shared resource${factor}`)
+              : `own time ${n.own.toFixed(1)} ms${factor}`;
+            const what = isRes ? "pool" : "CPU";
+            const line3 = u == null ? "no capacity info" : u > 1 ? `${what} ${pct(u)} · over capacity` : `${what} ${pct(u)} busy`;
+            const isTop = flag && top && top.name === n.name;
+            return (
+              <g key={n.name} transform={`translate(${p.x},${p.y})`}>
+                <rect width={NODE_W} height={NODE_H} rx="10" fill="var(--card)" stroke="var(--line)" strokeWidth="1.5" />
+                <rect width={NODE_W} height={NODE_H} rx="10" fill="none" stroke={colorFor(u)} strokeWidth="2.5" strokeOpacity={dim} />
+                {isTop && (
+                  <g opacity={dim}>
+                    <rect x={NODE_W - 92} y={-10} width="84" height="19" rx="9.5" fill={colorFor(u)} />
+                    <text x={NODE_W - 50} y={3.5} textAnchor="middle" style={{ fill: "#fff", fontSize: 11, fontWeight: 600 }}>{flag}</text>
+                  </g>
+                )}
+                <text className="t" x="12" y="22" fontWeight="600">{n.name}</text>
+                <text className="tm" x="12" y="41">{line2}</text>
+                <text className="tm" x="12" y="58" opacity={dim}>{line3}</text>
+                <text className="tm" x="12" y="75" opacity={dim}>{q == null ? "queue wait –" : `queue wait ${fmtMs(q)}`}</text>
+              </g>
+            );
+          })}
+        </svg>
+      );
+    }
+
+    function Slider({ label, value, min, max, step, onChange, display, hint }) {
+      return (
+        <label className="slider">
+          <div className="slider-top"><span>{label}</span><b>{display ?? value}</b></div>
+          <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(parseFloat(e.target.value))} />
+          {hint && <div className="hint">{hint}</div>}
+        </label>
+      );
+    }
+
+    function Metric({ label, value, sub }) {
+      return (
+        <div className="metric">
+          <div className="label">{label}</div>
+          <div className="value">{value}</div>
+          {sub && <div className="sub">{sub}</div>}
+        </div>
+      );
+    }
+
+    function Results({ result, fresh }) {
+      if (!result) return <div className="card muted">Running the first simulation…</div>;
+      const s = result.scenario, b = result.baseline, changed = result.changed;
+      const top = s.busiest;
+      let tone = "good", title = "Healthy", text = "No resource is close to its limit.";
+      if (s.overloaded) {
+        tone = "bad"; title = "Overloaded";
+        text = "Requests arrive faster than they are served, so queues keep growing. The p95 below only reflects this short simulation; in a real run it keeps climbing.";
+      } else if (top && top.util >= 0.85) {
+        tone = "warn"; title = "Near its limit";
+        text = `${top.name} is ${pct(top.util)} busy. Above roughly 85% busy, latency becomes unstable and small changes can tip it over.`;
+      }
+      const vs = (key) => (changed ? `baseline ${fmtMs(b[key])}` : null);
+      return (
+        <div className="card" style={{ opacity: fresh ? 1 : 0.5, transition: "opacity .15s" }}>
+          <h2>Prediction{fresh ? "" : " (updating…)"}</h2>
+          <div className={`banner ${tone}`}><b>{title}</b>{text}</div>
+          <div className="metrics">
+            <Metric label="p95 latency" value={fmtMs(s.p95_ms)} sub={[`range ${fmtMs(s.p95_min)}–${fmtMs(s.p95_max)}`, vs("p95_ms")].filter(Boolean).join(" · ")} />
+            <Metric label="median latency" value={fmtMs(s.p50_ms)} sub={vs("p50_ms")} />
+            <Metric label="requests served" value={`${s.throughput.toFixed(1)}/s`} sub={changed ? `baseline ${b.throughput.toFixed(1)}/s` : null} />
+            <Metric label="stuck at end" value={Math.round(s.backlog)} sub="requests still waiting" />
+          </div>
+          <p className="hint" style={{ marginTop: 12 }}>
+            Checked against the real demo app only below its CPU-throttling cliff. See the validation record below.
+          </p>
+        </div>
+      );
+    }
+
+    function Validation({ data }) {
+      if (!data || !data.tests || !data.tests.length) return null;
+      return (
+        <div className="card full">
+          <h2>Prediction vs reality: validation record</h2>
+          <table>
+            <thead><tr><th>Test</th><th>Setup</th><th>Result</th><th></th></tr></thead>
+            <tbody>
+              {data.tests.map((t, i) => (
+                <tr key={i}>
+                  <td><b>{t.name}</b><div className="hint">{t.detail}</div></td>
+                  <td>{t.setup}</td>
+                  <td>{t.result}</td>
+                  <td><span className={`pill ${t.verdict}`}>{t.verdict}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <ul className="limits">{(data.limits || []).map((l, i) => <li key={i}>{l}</li>)}</ul>
+        </div>
+      );
+    }
+
+    const EXAMPLES = [
+      "What if traffic doubles?",
+      "What if the database becomes 70% slower?",
+      "What if the database pool is 1 and traffic is 40 requests per second?",
+    ];
+
+    // Plain-English questions. The AI (or built-in rules) only turns the question into settings; the simulator does the maths.
+    function AskCard({ llm, rate, arrivals, onAnswer }) {
+      const [q, setQ] = useState("");
+      const [busy, setBusy] = useState(false);
+      const [resp, setResp] = useState(null);
+      const [err, setErr] = useState(null);
+      const ask = (text) => {
+        const question = (text ?? q).trim();
+        if (question.length < 3 || busy) return;
+        setQ(question); setBusy(true); setErr(null);
+        fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, rate, arrivals }) })
+          .then((r) => (r.ok ? r.json() : r.json().then((j) => Promise.reject(new Error(typeof j.detail === "string" ? j.detail : r.statusText)))))
+          .then((j) => { setResp(j); if (j.supported) onAnswer(j); })
+          .catch((e) => setErr(e.message))
+          .finally(() => setBusy(false));
+      };
+      const i = resp && resp.supported ? resp.interpreted : null;
+      return (
+        <div className="card">
+          <h2>Ask the twin</h2>
+          <div className="ask-row">
+            <input className="ask-input" type="text" value={q} placeholder="e.g. What if the database becomes 70% slower?"
+              onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") ask(); }} />
+            <button onClick={() => ask()} disabled={busy}>{busy ? "Thinking…" : "Ask"}</button>
+          </div>
+          <div className="chips">{EXAMPLES.map((ex) => <button key={ex} className="chip" onClick={() => ask(ex)}>{ex}</button>)}</div>
+          <div className="hint">
+            {llm ? "AI reads your question; the simulator calculates every number." : "AI is off, so built-in rules read your question. Set ANTHROPIC_API_KEY and restart the server to turn it on."}
+            {" "}Each question starts from the unchanged system. Traffic changes are relative to the current slider.
+          </div>
+          {err && <div className="banner bad" style={{ marginTop: 10 }}><b>Something went wrong</b>{err}</div>}
+          {resp && !resp.supported && <div className="banner warn" style={{ marginTop: 10 }}><b>The twin can't answer that yet</b>{resp.reason}</div>}
+          {i && (
+            <div>
+              <div className="chips">
+                <span className="tag">{i.rate} requests/s</span>
+                {Object.entries(i.slow).map(([k, v]) => <span key={k} className="tag">{k} ×{v}</span>)}
+                {Object.entries(i.slots).map(([k, v]) => <span key={k} className="tag">{k} pool {v}</span>)}
+              </div>
+              <p className="answer">{resp.explanation}</p>
+              <div className="hint">
+                Question read by: {resp.parser === "ai" ? "AI" : "built-in rules"}. Wording: {resp.explanation_source === "ai" ? "AI, numbers checked against the simulator" : resp.explanation_source}.
+              </div>
+              {(resp.notes || []).map((n, k) => <div key={k} className="hint">{n}</div>)}
+              {resp.note && <div className="hint">{resp.note}</div>}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function App() {
+      const [model, setModel] = useState(null);
+      const [validation, setValidation] = useState(null);
+      const [rate, setRate] = useState(20);
+      const [slow, setSlow] = useState({});
+      const [slots, setSlots] = useState({});
+      const [arrivals, setArrivals] = useState("regular");
+      const [result, setResult] = useState(null);
+      const [loading, setLoading] = useState(false);
+      const [error, setError] = useState(null);
+      const reqId = useRef(0);
+
+      useEffect(() => {
+        fetch("/api/model").then((r) => r.json()).then(setModel).catch((e) => setError(String(e)));
+        fetch("/api/validation").then((r) => r.json()).then(setValidation).catch(() => { });
+      }, []);
+
+      // Re-run the simulation shortly after the last change; ignore answers to outdated requests.
+      useEffect(() => {
+        if (!model) return;
+        const id = ++reqId.current;
+        setLoading(true);
+        const timer = setTimeout(() => {
+          fetch("/api/simulate", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ rate, slow, slots, arrivals }),
+          })
+            .then((r) => (r.ok ? r.json() : r.json().then((j) => Promise.reject(new Error(typeof j.detail === "string" ? j.detail : r.statusText)))))
+            .then((j) => { if (id === reqId.current) { setResult(j); setError(null); } })
+            .catch((e) => { if (id === reqId.current) setError(e.message); })
+            .finally(() => { if (id === reqId.current) setLoading(false); });
+        }, 400);
+        return () => clearTimeout(timer);
+      }, [model, rate, slow, slots, arrivals]);
+
+      if (error && !model) return <div className="card" style={{ margin: 28 }}>Could not load the model: {error}</div>;
+      if (!model) return <div className="card" style={{ margin: 28 }}>Loading…</div>;
+
+      const components = [...model.nodes.map((n) => n.name), ...model.resources.map((r) => r.name)];
+      const setSlowFor = (name, v) => setSlow((s) => { const n = { ...s }; if (v === 1) delete n[name]; else n[name] = v; return n; });
+      const setSlotsFor = (r, v) => setSlots((s) => { const n = { ...s }; if (v === r.slots) delete n[r.name]; else n[r.name] = v; return n; });
+      const reset = () => { setSlow({}); setSlots({}); };
+      const applyAnswer = (j) => {
+        const a = j.interpreted;
+        setRate(a.rate); setSlow(a.slow); setSlots(a.slots); setArrivals(a.arrivals); setResult(j.result);
+      };
+      const changed = Object.keys(slow).length > 0 || Object.keys(slots).length > 0;
+      const current = { rate, slow, slots, arrivals };
+      const fresh = !!result && sameParams(result.params, current);
+      const summary = [
+        `${rate} requests/s`,
+        ...model.resources.filter((r) => r.slots).map((r) => `${r.name} pool ${slots[r.name] ?? r.slots}`),
+        ...Object.entries(slow).map(([k, v]) => `${k} ×${v.toFixed(1)}`),
+        arrivals === "regular" ? "evenly spaced" : "random arrivals",
+      ].join(" · ");
+
+      return (
+        <>
+          <header>
+            <h1>Digital Twin</h1>
+            <p>Model built from OpenTelemetry traces ({model.source}). Change the scenario and the simulator predicts the effect.</p>
+            {model.synthetic && <p style={{ color: "var(--warn)" }}>Using synthetic sample traces. Copy your real traces to sample-data/real_traces.jsonl and restart the server.</p>}
+          </header>
+          <main>
+            <div className="stack">
+              <div className="card">
+                <h2>What if…</h2>
+                <Slider label="Traffic" value={rate} min={5} max={150} step={1} onChange={setRate} display={`${rate} requests/s`} />
+                {components.map((name) => (
+                  <Slider key={name} label={`${name} slower`} value={slow[name] ?? 1} min={1} max={5} step={0.1}
+                    onChange={(v) => setSlowFor(name, v)} display={`×${(slow[name] ?? 1).toFixed(1)}`} />
+                ))}
+                {model.resources.filter((r) => r.slots).map((r) => (
+                  <Slider key={r.name} label={`${r.name} pool size`} value={slots[r.name] ?? r.slots} min={1} max={10} step={1}
+                    onChange={(v) => setSlotsFor(r, v)} display={`${slots[r.name] ?? r.slots} slots`}
+                    hint="How many queries can run at once." />
+                ))}
+                <div className="hint">Traffic pattern</div>
+                <div className="radio">
+                  <label><input type="radio" name="arr" checked={arrivals === "regular"} onChange={() => setArrivals("regular")} /> Evenly spaced</label>
+                  <label><input type="radio" name="arr" checked={arrivals === "poisson"} onChange={() => setArrivals("poisson")} /> Random</label>
+                </div>
+                <div className="hint">Evenly spaced matches the load tests the twin was checked against.</div>
+                <div style={{ marginTop: 14, display: "flex", gap: 10, alignItems: "center" }}>
+                  <button onClick={reset} disabled={!changed}>Reset changes</button>
+                  <span className="hint">{error ? error : fresh ? "Up to date" : "Simulating…"}</span>
+                </div>
+              </div>
+            </div>
+            <div className="stack">
+              <AskCard llm={model.llm} rate={rate} arrivals={arrivals} onAnswer={applyAnswer} />
+              <div className="card">
+                <h2>Predicted system state</h2>
+                <div className="hint" style={{ marginBottom: 8 }}>Scenario: {summary}</div>
+                <Graph model={model} controls={{ slow, slots }} scenario={result ? result.scenario : null} fresh={fresh} />
+                <div className="legend">
+                  <span><span className="dot" style={{ background: "var(--good)" }} />under 60% busy</span>
+                  <span><span className="dot" style={{ background: "var(--warn)" }} />60–85%</span>
+                  <span><span className="dot" style={{ background: "var(--bad)" }} />85% or more</span>
+                  <span>Arrows: calls per request · predicted time spent there, including queueing</span>
+                </div>
+              </div>
+              <Results result={result} fresh={fresh} />
+            </div>
+            <Validation data={validation} />
+          </main>
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,14 @@
+# A Collector for ANY application: it receives OpenTelemetry traces and saves them to ./out/traces.jsonl
+#   cd collector ; docker compose up -d
+# Point your app's OTLP exporter at localhost:4317 (gRPC) or localhost:4318 (HTTP).
+services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    command: [ "--config=/etc/otel.yaml" ]
+    user: "0"
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    volumes:
+      - ./otel-collector.yaml:/etc/otel.yaml
+      - ./out:/out

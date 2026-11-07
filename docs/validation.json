@@ -1,0 +1,47 @@
+{
+    "tests": [
+        {
+            "name": "Healthy range, normal database",
+            "setup": "DB pool 5, tracing off, 40 and 50 rps",
+            "result": "p95 error +3% and +5%",
+            "verdict": "inconclusive",
+            "detail": "Real latency is flat (about 83-86 ms) in this range, so a constant guess would score about the same."
+        },
+        {
+            "name": "Database 70% slower, first attempt",
+            "setup": "DB pool 1, 20 / 30 / 40 rps",
+            "result": "2 of 6 points within the +/-25% target",
+            "verdict": "fail",
+            "detail": "The twin sent requests at random intervals; the k6 load test sends them evenly spaced. That made the twin overpredict queueing at low load."
+        },
+        {
+            "name": "Database 40% slower, new points",
+            "setup": "DB pool 1, 25 / 35 / 45 rps, evenly spaced arrivals",
+            "result": "p95 error +9%, +11%, +18%",
+            "verdict": "pass",
+            "detail": "Accuracy target (+/-25%) was set before running. The real latency rises only slightly here, so this shows no large bias more than predictive power."
+        },
+        {
+            "name": "Database 70% slower, near saturation",
+            "setup": "DB pool 1, 35 / 40 / 43 rps",
+            "result": "35 rps: +17%. At 40 and 43 rps the real p95 was 2.9x and 10x the twin's.",
+            "verdict": "fail",
+            "detail": "Likely cause (untested): work inside the database slot that traces do not show, such as the commit, makes the twin's capacity too optimistic."
+        },
+        {
+            "name": "CPU throttling cliff",
+            "setup": "Tracing off, 60 rps",
+            "result": "Real p95 3.1 s; twin predicted about 89 ms",
+            "verdict": "fail",
+            "detail": "Docker freezes a container that uses its CPU allowance within a 100 ms window. The twin models CPU as a smooth average and misses this."
+        }
+    ],
+    "limits": [
+        "Validated on one small demo app, not on arbitrary applications.",
+        "Accurate only below the CPU-throttling cliff (about 55 requests/second for this demo app).",
+        "Turning on OpenTelemetry tracing in the demo app made it collapse at about 50 rps; with tracing off it did not. The twin learns from low-load traces for this reason.",
+        "Capacity limits (CPU allowance, connection pool size) come from a config file; traces alone cannot provide them."
+    ],
+    "validated_max_rps": 50,
+    "near_saturation_note": "When a component is more than about 75% busy, the twin was least accurate: in tests it predicted much lower latency than the real app for a nearly full database."
+}

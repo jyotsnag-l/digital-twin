@@ -1,0 +1,14 @@
+# Copy to twin-config-myapp.yaml and fill in. Delete any line you do not know: the twin then shows
+# "no capacity info" for that part instead of guessing.
+# Service names must match `service.name` in your traces (run: python -m twin.cli <traces.jsonl> to see them).
+
+client_overhead_ms: 0        # leave 0 until you have real load-test results to calibrate against
+
+services:
+  # cpu_limit: CPU cores the service may use (container limit, or cores available to the process)
+  # cpu_ms:    CPU time one request uses = (average CPU% / 100) / (requests per second) * 1000
+  checkout: { cpu_limit: 1.0, cpu_ms: 5.0 }
+
+resources:
+  # shared resources that traces show as database calls; slots = connection pool size
+  postgresql: { slots: 10 }

@@ -1,0 +1,5 @@
+simpy
+pyyaml
+fastapi
+uvicorn
+anthropic

@@ -1,0 +1,21 @@
+# Facts that traces can't tell us (see docs/contract.md, section 3).
+
+# Time spent outside the app that the client still sees (network, load tool).
+# Calibrate at LOW load only: (k6 median at 10 rps) minus (twin p50 at 10 rps). Then leave it alone.
+client_overhead_ms: 5.1
+
+services:
+  # cpu_limit: the container's CPU cap (`cpus` in docker-compose)
+  # cpu_ms: CPU time one request uses. ROUGH: from one `docker stats` snapshot at 20 rps.
+  gateway:  { cpu_limit: 0.5, cpu_ms: 7.8 }
+  orders:   { cpu_limit: 0.5, cpu_ms: 11.5 }
+  payments: { cpu_limit: 0.5, cpu_ms: 3.5 }
+  gateway:  { cpu_limit: 0.5, cpu_ms: 6.2 }
+  orders:   { cpu_limit: 0.5, cpu_ms: 6.3 }
+  payments: { cpu_limit: 0.5, cpu_ms: 2.6 }
+  gateway:  { cpu_limit: 0.5, cpu_ms: 6.2 }
+  orders:   { cpu_limit: 0.5, cpu_ms: 6.3 }
+  payments: { cpu_limit: 0.5, cpu_ms: 2.6 }
+
+resources:
+  postgresql: { slots: 1 }   # DB_POOL_SIZE in the demo app
